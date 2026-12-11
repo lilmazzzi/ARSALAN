@@ -1,0 +1,65 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>برای ارسلان</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#0d1730;color:#f2ead8;font:18px/2.1 Vazirmatn,Tahoma,sans-serif;overflow-x:hidden}
+.layer{position:fixed;inset:0;pointer-events:none;transition:opacity 7s}
+#day{background:linear-gradient(#6fb7ee,#bfe3f7 55%,#ffe3a8);opacity:0}
+#sky{width:100%;height:100%}
+#moon{position:fixed;top:5vh;left:8vw;width:70px;height:70px;border-radius:50%;box-shadow:-18px 10px 0 0 #f6eec4;transform:translate(18px,-10px);transition:opacity 5s}
+#sun{position:fixed;left:8vw;top:5vh;width:90px;height:90px;border-radius:50%;background:#ffd34d;box-shadow:0 0 60px 25px #ffd34d99;transform:translateY(110vh);transition:transform 11s ease-out 2s}
+#rainbow{position:fixed;left:50%;top:6vh;width:140vmin;height:70vmin;transform:translateX(-50%);border-radius:140vmin 140vmin 0 0;opacity:0;transition:opacity 6s 7s;
+background:radial-gradient(circle at 50% 100%,transparent 56%,#8e5bd6 57% 59%,#3b7be0 60% 62%,#3fbf6a 63% 65%,#ffe14d 66% 68%,#ff9a3c 69% 71%,#e8505b 72% 74%,transparent 75%)}
+body.sunny #day{opacity:1} body.sunny #moon,body.sunny #sky{opacity:0} body.sunny #sun{transform:none} body.sunny #rainbow{opacity:.75}
+body.sunny{color:#17233f;transition:color 4s 5s}
+main{position:relative;max-width:600px;margin:auto;padding:24px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+section{display:none;width:100%} section.on{display:block;animation:in 2.5s both}
+@keyframes in{from{opacity:0}}
+button{font:inherit;cursor:pointer;border:0;border-radius:40px;padding:10px 26px;background:#f2ead8;color:#17233f;margin-top:28px}
+#env{display:block;width:min(320px,90%);aspect-ratio:8/5;margin:auto;border-radius:8px;position:relative;font-weight:700;padding-top:70px;
+background:linear-gradient(155deg,transparent 49.5%,#d9ccae 50%) left top/50% 55% no-repeat,linear-gradient(205deg,transparent 49.5%,#d9ccae 50%) right top/50% 55% no-repeat,#efe4c9}
+#letter p{opacity:0;animation:in 3s both;animation-fill-mode:both;margin-bottom:18px;opacity:1}
+.hide{visibility:hidden;opacity:0} #accept{transition:opacity 2s}
+#photo{width:100%;height:55vh;object-fit:contain;transition:opacity 1.2s}
+#cap{font-weight:700;background:#ffffffcc;color:#17233f;border-radius:16px;padding:10px 16px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){#sun{transition:none}}
+</style></head><body>
+<div id="day" class="layer"></div><canvas id="sky" class="layer"></canvas>
+<div id="rainbow" class="layer"></div><div id="sun" class="layer"></div><div id="moon"></div>
+<main>
+<section id="s1" class="on"><button id="env">برای ارسلان<br><small>برای باز کردن لمس کن</small></button></section>
+<section id="s2"><div id="letter">
+<p>ارسلان عزیز،</p>
+<p>می‌دونم اشتباه از من بود که اصرار کردم و می‌خواستم به‌زور ببرمت کشتی.</p>
+<p>ولی فکر می‌کنم تو هم باید از همون اول می‌گفتی چرا نمی‌تونی بیای. چون نگفتی، من فکر کردم داری تنبلی می‌کنی.</p>
+<p>نمی‌خوام سر این موضوع قهر بمونیم. رفاقتمون برام مهم‌تره.</p>
+<p>دوستت، مازیار</p></div>
+<button id="accept" class="hide">من اشتباهم رو قبول کردم؛ اگه تو هم قبول داری، اینجا رو بزن</button></section>
+<section id="s3"><img id="photo" alt="عکس رفاقت"><p id="cap"></p></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),show=i=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===i));
+const c=$('sky'),x=c.getContext('2d');let W,H,stars,drops,rain=1;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;stars=Array.from({length:90},()=>[Math.random()*W,Math.random()*H*.7,Math.random()*6]);drops=Array.from({length:140},()=>[Math.random()*W,Math.random()*H,6+Math.random()*5])}
+size();onresize=size;
+(function draw(t){x.clearRect(0,0,W,H);
+for(const s of stars){x.fillStyle=`rgba(255,248,220,${.5+.4*Math.sin(t/900+s[2])})`;x.fillRect(s[0],s[1],2,2)}
+if(document.body.classList.contains('sunny'))rain=Math.max(0,rain-.003);
+x.strokeStyle=`rgba(170,200,240,${.4*rain})`;x.beginPath();
+for(const d of drops){x.moveTo(d[0],d[1]);x.lineTo(d[0]-2,d[1]+14);d[1]+=d[2];if(d[1]>H){d[1]=-14;d[0]=Math.random()*W}}
+x.stroke();requestAnimationFrame(draw)})(0);
+// آهنگ ساختهٔ مرورگر (بدون فایل صوتی)
+let ac,timer;
+function note(f,at,len,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.15);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len)}
+function play(notes,bass,step){clearInterval(timer);let i=0;const f=()=>{note(notes[i%notes.length],ac.currentTime,step*2.5,.09);if(i%4==0)note(bass[(i/4)%bass.length],ac.currentTime,step*4.5,.06);i++};f();timer=setInterval(f,step*1000)}
+$('env').onclick=()=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();play([440,523,659,587,523,440,494,415],[110,87,98,82],1.1)}catch(e){}
+show('s2');const p=[...document.querySelectorAll('#letter p')];p.forEach((e,i)=>e.style.animationDelay=i*3+'s');setTimeout(()=>$('accept').classList.remove('hide'),p.length*3000)};
+const caps=['رفیق خوب اونیه که بعد از دلخوری هم بمونه.','غرور رو می‌شه کنار گذاشت، رفاقت رو نه.','خوشحالم که هنوز کنار همیم.'];
+function find(n){return new Promise(res=>{const ex=['jpg','jpeg','png','webp','gif','JPG','JPEG','PNG'];(function next(i){if(i>=ex.length)return res(null);const m=new Image();m.onload=()=>res(m.src);m.onerror=()=>next(i+1);m.src=`image/ars${n}.${ex[i]}`})(0)})}
+$('accept').onclick=async()=>{document.body.classList.add('sunny');$('accept').classList.add('hide');
+if(ac){play([523,659,784,880,784,659,587,784],[131,175,196,131],.45)}
+const pics=await Promise.all([1,2,3].map(find));
+setTimeout(()=>{show('s3');let i=0;const f=()=>{const im=$('photo');im.style.opacity=0;setTimeout(()=>{const k=i%3;im.hidden=!pics[k];if(pics[k])im.src=pics[k];$('cap').textContent=caps[k];im.style.opacity=1;i++},1200)};f();setInterval(f,6000)},10000)};
+</script></body></html>
